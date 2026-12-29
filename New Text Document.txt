@@ -1,0 +1,201 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    int data;
+    struct node *next;
+};
+
+struct node *head = NULL;
+
+void beg_insert();
+void last_insert();
+void random_insert();
+void begin_delete();
+void last_delete();
+void random_delete();
+void search();
+void display();
+
+int main() {
+    int ch;
+    while (1) {
+        printf("\n1.BegIns 2.LastIns 3.RandIns 4.BegDel 5.LastDel 6.RandDel 7.Search 8.Show 9.Exit\nChoice: ");
+        scanf("%d", &ch);
+
+        switch (ch) {
+            case 1: beg_insert(); break;
+            case 2: last_insert(); break;
+            case 3: random_insert(); break;
+            case 4: begin_delete(); break;
+            case 5: last_delete(); break;
+            case 6: random_delete(); break;
+            case 7: search(); break;
+            case 8: display(); break;
+            case 9: return 0;
+            default: printf("Wrong choice\n");
+        }
+    }
+}
+
+void beg_insert() {
+    struct node *ptr = (struct node *)malloc(sizeof(struct node));
+    if (ptr == NULL) {
+        printf("OVERFLOW\n");
+        return;
+    }
+    printf("Enter value: ");
+    scanf("%d", &ptr->data);
+    ptr->next = head;
+    head = ptr;
+    printf("Node inserted\n");
+}
+
+void last_insert() {
+    struct node *ptr = (struct node *)malloc(sizeof(struct node));
+    struct node *temp;
+    if (ptr == NULL) {
+        printf("OVERFLOW\n");
+        return;
+    }
+    printf("Enter value: ");
+    scanf("%d", &ptr->data);
+    ptr->next = NULL;
+
+    if (head == NULL) {
+        head = ptr;
+    } else {
+        temp = head;
+        while (temp->next != NULL) {
+            temp = temp->next;
+        }
+        temp->next = ptr;
+    }
+    printf("Node inserted\n");
+}
+
+void random_insert() {
+    int i, loc;
+    struct node *ptr = (struct node *)malloc(sizeof(struct node));
+    struct node *temp = head;
+
+    if (ptr == NULL) {
+        printf("OVERFLOW\n");
+        return;
+    }
+    if (head == NULL) {
+        printf("List is empty\n");
+        free(ptr);
+        return;
+    }
+
+    printf("Enter value: ");
+    scanf("%d", &ptr->data);
+    printf("Enter location (0-based index) after which to insert: ");
+    scanf("%d", &loc);
+
+    for (i = 0; i < loc; i++) {
+        temp = temp->next;
+        if (temp == NULL) {
+            printf("Can't insert\n");
+            free(ptr);
+            return;
+        }
+    }
+    ptr->next = temp->next;
+    temp->next = ptr;
+    printf("Node inserted\n");
+}
+
+void begin_delete() {
+    struct node *ptr;
+    if (head == NULL) {
+        printf("List is empty\n");
+    } else {
+        ptr = head;
+        head = ptr->next;
+        free(ptr);
+        printf("Deleted from beginning\n");
+    }
+}
+
+void last_delete() {
+    struct node *ptr, *ptr1;
+    if (head == NULL) {
+        printf("List is empty\n");
+    } else if (head->next == NULL) {
+        free(head);
+        head = NULL;
+        printf("Only node deleted\n");
+    } else {
+        ptr = head;
+        while (ptr->next != NULL) {
+            ptr1 = ptr;
+            ptr = ptr->next;
+        }
+        ptr1->next = NULL;
+        free(ptr);
+        printf("Deleted from last\n");
+    }
+}
+
+void random_delete() {
+    struct node *ptr = head, *ptr1;
+    int loc, i;
+
+    if (head == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+    printf("Enter location (1-based) after which to delete: ");
+    scanf("%d", &loc);
+
+    for (i = 0; i < loc; i++) {
+        ptr1 = ptr;
+        ptr = ptr->next;
+        if (ptr == NULL) {
+            printf("Can't delete\n");
+            return;
+        }
+    }
+    ptr1->next = ptr->next;
+    free(ptr);
+    printf("Deleted node %d\n", loc + 1);
+}
+
+void search() {
+    struct node *ptr = head;
+    int item, i = 0, found = 0;
+
+    if (ptr == NULL) {
+        printf("Empty List\n");
+        return;
+    }
+    printf("Enter item to search: ");
+    scanf("%d", &item);
+
+    while (ptr != NULL) {
+        if (ptr->data == item) {
+            printf("Item found at location %d\n", i + 1);
+            found = 1;
+        }
+        i++;
+        ptr = ptr->next;
+    }
+    if (!found) {
+        printf("Item not found\n");
+    }
+}
+
+void display() {
+    struct node *ptr = head;
+    if (ptr == NULL) {
+        printf("Nothing to print\n");
+        return;
+    }
+    while (ptr != NULL) {
+        printf("%d -> ", ptr->data);
+        ptr = ptr->next;
+    }
+    printf("NULL\n");
+}
